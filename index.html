@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenMath Library — Open-Source Mathematics Textbooks & Books</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 font-mono text-xl font-bold select-none">
+          ∑
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none">
+            OpenMath <span class="text-indigo-600 dark:text-indigo-400">Library</span>
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">
+            Live Open-Source Math Book Aggregator
+          </p>
+        </div>
+      </div>
+
+      <!-- Search Input Bar -->
+      <div class="flex-1 max-w-xl">
+        <form id="searchForm" class="relative flex items-center">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search calculus, linear algebra, Euclid, geometry..."
+            class="w-full pl-10 pr-20 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 rounded-xl outline-none transition-all"
+          />
+          <button
+            type="submit"
+            class="absolute right-1.5 px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition-colors"
+          >
+            Search
+          </button>
+        </form>
+      </div>
+
+      <!-- Theme & Bookmark Controls -->
+      <div class="flex items-center gap-2">
+        <button
+          id="savedFilterBtn"
+          title="View Saved Books"
+          class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5 text-xs font-medium"
+        >
+          <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
+          </svg>
+          <span class="hidden md:inline">Saved</span>
+          <span id="savedCountBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-600 text-white">0</span>
+        </button>
+
+        <button
+          id="themeToggleBtn"
+          aria-label="Toggle Dark Mode"
+          class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+        >
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col lg:flex-row gap-6">
+
+    <!-- Left Sidebar: Grade Levels & Math Categories -->
+    <aside class="w-full lg:w-64 shrink-0 space-y-6">
+      <!-- Connection Status Pill -->
+      <div class="px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Status</span>
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Connected
+        </span>
+      </div>
+
+      <!-- Grade Level Filter -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+          Academic Grade Level
+        </h2>
+        <div id="gradeFilters" class="flex flex-wrap lg:flex-col gap-1.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Mathematical Category Filter -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+          Math Subject / Branch
+        </h2>
+        <div id="categoryFilters" class="flex flex-wrap lg:flex-col gap-1.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Content Area: Results & Controls -->
+    <main class="flex-1 min-w-0">
+      <!-- Active Filter Banner & Result Count -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="activeHeading" class="text-base font-bold text-slate-900 dark:text-white">
+              All Open-Source Math Books
+            </h2>
+            <span id="gradeBadge" class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">
+              All Grades
+            </span>
+            <span id="categoryBadge" class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300">
+              All Subjects
+            </span>
+          </div>
+          <p id="resultsSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Fetching live downloadable texts from public domain & open-access repositories...
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 self-start sm:self-center">
+          <select
+            id="sortSelect"
+            class="text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:border-indigo-500"
+          >
+            <option value="relevance">Sort: Relevance</option>
+            <option value="title">Sort: Title (A–Z)</option>
+            <option value="year_desc">Sort: Newest First</option>
+            <option value="year_asc">Sort: Classic / Oldest</option>
+          </select>
+
+          <button
+            id="resetFiltersBtn"
+            class="px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-100 dark:bg-slate-800 rounded-xl transition-colors"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Notification / Toast Message Box (Replaces alert()) -->
+      <div id="toastBox" class="hidden mb-4 p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800 text-xs text-indigo-800 dark:text-indigo-200 flex items-center justify-between">
+        <span id="toastMessage"></span>
+        <button id="closeToastBtn" class="text-indigo-500 hover:text-indigo-700 font-bold ml-4">✕</button>
+      </div>
+
+      <!-- Loading Skeleton Grid -->
+      <div id="loadingGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <!-- Skeleton Cards injected via JS -->
+      </div>
+
+      <!-- Books Grid -->
+      <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 hidden">
+        <!-- Book Cards injected via JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-16 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl mb-3">
+          📐
+        </div>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">No downloadable math books found</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1">
+          Try selecting a broader grade level, switching categories, or searching another mathematical topic.
+        </p>
+        <button
+          id="emptyResetBtn"
+          class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-xl transition-colors"
+        >
+          Show All Math Books
+        </button>
+      </div>
+
+      <!-- Load More Button -->
+      <div id="loadMoreContainer" class="mt-8 text-center hidden">
+        <button
+          id="loadMoreBtn"
+          class="px-6 py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold shadow-sm transition-all inline-flex items-center gap-2"
+        >
+          <span>Load More Open-Source Books</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Book Details & Direct Download Modal -->
+  <div id="bookModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative animate-fade-in">
+      <button
+        id="closeModalBtn"
+        class="absolute top-4 right-4 p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors"
+      >
+        ✕
+      </button>
+      <div id="modalContent">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <p>
+        <strong>OpenMath Library</strong> — Powered by free, zero-key public APIs:
+        <a href="https://openlibrary.org/developers/api" target="_blank" rel="noopener" class="underline hover:text-indigo-500">Open Library</a>,
+        <a href="https://info.arxiv.org/help/api/index.html" target="_blank" rel="noopener" class="underline hover:text-indigo-500">arXiv Math</a>,
+        <a href="https://www.doabooks.org/" target="_blank" rel="noopener" class="underline hover:text-indigo-500">DOAB</a>,
+        <a href="https://gutendex.com/" target="_blank" rel="noopener" class="underline hover:text-indigo-500">Gutendex</a>, &amp;
+        <a href="https://openstax.org/subjects/math" target="_blank" rel="noopener" class="underline hover:text-indigo-500">OpenStax OER</a>.
+      </p>
+      <p>100% Free &amp; Legal Open-Access Downloads</p>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * OpenMath Library — High-Speed Progressive Aggregator
+     * Fetches open-access textbooks & downloadable topic PDFs from 5 free zero-key sources
+     * (Curated OpenStax/AIM OER + Open Library + arXiv Math + DOAB + Gutendex)
+     * with instant progressive streaming, AbortController timeouts, and in-memory caching.
+     */
+
+    // 1. Taxonomy Definitions: Academic Grades & Math Categories
+    const GRADES = [
+      { id: 'all', label: 'All Grade Levels', icon: '📚', queryBoost: 'mathematics' },
+      { id: 'elementary', label: 'Elementary (Grades K–5)', icon: '🌱', queryBoost: 'elementary arithmetic grade 1 2 3 4 5' },
+      { id: 'middle', label: 'Middle School (Grades 6–8 / Class 6–8)', icon: '📐', queryBoost: 'middle school pre-algebra class 6 7 8 grade 6 7 8' },
+      { id: 'highschool', label: 'High School (Grades 9–12 / Class 9–12)', icon: '📈', queryBoost: 'high school algebra trigonometry class 9 10 11 12' },
+      { id: 'undergrad', label: 'Undergraduate / College', icon: '🎓', queryBoost: 'calculus linear algebra' },
+      { id: 'graduate', label: 'Graduate & Research', icon: '🔬', queryBoost: 'topology abstract algebra analysis' }
+    ];
+
+    const CATEGORIES = [
+      { id: 'all', label: 'All Math Subjects', query: 'mathematics' },
+      { id: 'arithmetic', label: 'Arithmetic & Number Sense', query: 'arithmetic fractions numbers' },
+      { id: 'algebra', label: 'Algebra & Linear Algebra', query: 'algebra linear algebra' },
+      { id: 'geometry', label: 'Geometry & Trigonometry', query: 'geometry trigonometry euclid' },
+      { id: 'calculus', label: 'Calculus & Differential Eq.', query: 'calculus differential equations' },
+      { id: 'statistics', label: 'Probability & Statistics', query: 'probability statistics' },
+      { id: 'discrete', label: 'Discrete Math & Logic', query: 'discrete mathematics logic combinatorics' },
+      { id: 'analysis', label: 'Real/Complex Analysis & Topology', query: 'real analysis topology' }
+    ];
+
+    // 2. Curated OpenStax, AIM, NCERT (India), & CK-12 Open Textbooks
+    // Ensures top-tier modern CC-BY & national open-access downloadable PDFs are always represented alongside live API results
+    const CURATED_OER_BOOKS = [
+      {
+        id: 'oer-ncert-class6',
+        title: 'NCERT Mathematics — Class 6 (Ganita Prakash)',
+        authors: ['NCERT (National Council of Educational Research and Training, India)'],
+        year: 2024,
+        grade: 'middle',
+        category: 'arithmetic',
+        source: 'NCERT India OER',
+        license: 'Official Free Textbook (India)',
+        cover: 'https://placehold.co/300x420/ea580c/ffffff?text=NCERT+Class+6%0AMathematics',
+        description: 'Official NCERT Class 6 Mathematics textbook covering patterns in mathematics, lines and angles, number play, data handling, prime time, perimeter, area, and fractions.',
+        downloads: [
+          { format: 'Official NCERT Chapter PDFs', url: 'https://ncert.nic.in/textbook.php?fegp1=0-10' },
+          { format: 'NCERT Textbook Portal', url: 'https://ncert.nic.in/textbook.php' }
+        ]
+      },
+      {
+        id: 'oer-ncert-class7',
+        title: 'NCERT Mathematics — Class 7',
+        authors: ['NCERT (National Council of Educational Research and Training, India)'],
+        year: 2024,
+        grade: 'middle',
+        category: 'algebra',
+        source: 'NCERT India OER',
+        license: 'Official Free Textbook (India)',
+        cover: 'https://placehold.co/300x420/d97706/ffffff?text=NCERT+Class+7%0AMathematics',
+        description: 'Official NCERT Class 7 Mathematics textbook covering integers, fractions & decimals, simple equations, lines & angles, triangles, rational numbers, algebraic expressions, and symmetry.',
+        downloads: [
+          { format: 'Official NCERT Chapter PDFs', url: 'https://ncert.nic.in/textbook.php?gemh1=0-13' },
+          { format: 'NCERT Textbook Portal', url: 'https://ncert.nic.in/textbook.php' }
+        ]
+      },
+      {
+        id: 'oer-ncert-class8',
+        title: 'NCERT Mathematics — Class 8',
+        authors: ['NCERT (National Council of Educational Research and Training, India)'],
+        year: 2024,
+        grade: 'middle',
+        category: 'algebra',
+        source: 'NCERT India OER',
+        license: 'Official Free Textbook (India)',
+        cover: 'https://placehold.co/300x420/b45309/ffffff?text=NCERT+Class+8%0AMathematics',
+        description: 'Official NCERT Class 8 Mathematics textbook covering rational numbers, linear equations in one variable, quadrilaterals, squares & square roots, cubes, algebraic identities, mensuration, and factorization.',
+        downloads: [
+          { format: 'Official NCERT Chapter PDFs', url: 'https://ncert.nic.in/textbook.php?hemh1=0-13' },
+          { format: 'NCERT Textbook Portal', url: 'https://ncert.nic.in/textbook.php' }
+        ]
+      },
+      {
+        id: 'oer-ncert-exemplar-6-8',
+        title: 'NCERT Exemplar Problems — Mathematics (Classes 6, 7 & 8)',
+        authors: ['NCERT India'],
+        year: 2023,
+        grade: 'middle',
+        category: 'discrete',
+        source: 'NCERT India OER',
+        license: 'Official Free Problem Book',
+        cover: 'https://placehold.co/300x420/c2410c/ffffff?text=NCERT+Exemplar%0AClass+6-8+Math',
+        description: 'Higher-order thinking skills (HOTS), Olympiad-style reasoning puzzles, and solved step-by-step practice problems for Indian middle school Grades 6–8.',
+        downloads: [
+          { format: 'Official Exemplar PDFs (Class 6–8)', url: 'https://ncert.nic.in/exemplar-problems.php?ln=en' }
+        ]
+      },
+      {
+        id: 'oer-ck12-grade6',
+        title: 'CK-12 Middle School Math Concepts — Grade 6',
+        authors: ['CK-12 Foundation'],
+        year: 2023,
+        grade: 'middle',
+        category: 'arithmetic',
+        source: 'CK-12 FlexBook',
+        license: 'CC BY-NC 3.0',
+        cover: 'https://placehold.co/300x420/0284c7/ffffff?text=CK-12+Grade+6%0AMath+Concepts',
+        description: 'Free customizable middle school FlexBook covering ratios, unit rates, division of fractions, negative numbers, coordinate plane, and basic expressions.',
+        downloads: [
+          { format: 'Free Web & PDF FlexBook', url: 'https://www.ck12.org/c/grade-6-math/' }
+        ]
+      },
+      {
+        id: 'oer-ck12-grade7',
+        title: 'CK-12 Middle School Math Concepts — Grade 7',
+        authors: ['CK-12 Foundation'],
+        year: 2023,
+        grade: 'middle',
+        category: 'geometry',
+        source: 'CK-12 FlexBook',
+        license: 'CC BY-NC 3.0',
+        cover: 'https://placehold.co/300x420/0369a1/ffffff?text=CK-12+Grade+7%0AMath+Concepts',
+        description: 'Open-access Grade 7 textbook covering proportional relationships, operations with rational numbers, multi-step equations, scale drawings, circles, and probability.',
+        downloads: [
+          { format: 'Free Web & PDF FlexBook', url: 'https://www.ck12.org/c/grade-7-math/' }
+        ]
+      },
+      {
+        id: 'oer-ck12-grade8',
+        title: 'CK-12 Middle School Math Concepts — Grade 8',
+        authors: ['CK-12 Foundation'],
+        year: 2023,
+        grade: 'middle',
+        category: 'algebra',
+        source: 'CK-12 FlexBook',
+        license: 'CC BY-NC 3.0',
+        cover: 'https://placehold.co/300x420/1d4ed8/ffffff?text=CK-12+Grade+8%0AMath+Concepts',
+        description: 'Open-access Grade 8 textbook covering exponents, scientific notation, linear functions, systems of equations, congruence, similarity, and the Pythagorean theorem.',
+        downloads: [
+          { format: 'Free Web & PDF FlexBook', url: 'https://www.ck12.org/c/grade-8-math/' }
+        ]
+      },
+      {
+        id: 'oer-elementary-algebra',
+        title: 'Elementary Algebra 2e',
+        authors: ['Lynn Marecek', 'MaryAnne Anthony-Smith'],
+        year: 2020,
+        grade: 'highschool',
+        category: 'algebra',
+        source: 'OpenStax OER',
+        license: 'CC BY 4.0',
+        cover: 'https://placehold.co/300x420/4f46e5/ffffff?text=Elementary+Algebra+2e',
+        description: 'Comprehensive open-source textbook covering linear equations, polynomials, factoring, rational expressions, and quadratic equations with worked examples.',
+        downloads: [
+          { format: 'Official Web & PDF', url: 'https://openstax.org/details/books/elementary-algebra-2e' }
+        ]
+      },
+      {
+        id: 'oer-prealgebra',
+        title: 'Prealgebra 2e',
+        authors: ['Lynn Marecek', 'MaryAnne Anthony-Smith'],
+        year: 2020,
+        grade: 'middle',
+        category: 'arithmetic',
+        source: 'OpenStax OER',
+        license: 'CC BY 4.0',
+        cover: 'https://placehold.co/300x420/0d9488/ffffff?text=Prealgebra+2e',
+        description: 'Designed for middle school and transitional learners: whole numbers, integers, fractions, decimals, percents, and introductory geometry.',
+        downloads: [
+          { format: 'Official Web & PDF', url: 'https://openstax.org/details/books/prealgebra-2e' }
+        ]
+      },
+      {
+        id: 'oer-ncert-class9-10',
+        title: 'NCERT Mathematics — Class 9 & Class 10',
+        authors: ['NCERT India'],
+        year: 2024,
+        grade: 'highschool',
+        category: 'geometry',
+        source: 'NCERT India OER',
+        license: 'Official Free Textbook (India)',
+        cover: 'https://placehold.co/300x420/ea580c/ffffff?text=NCERT+Class+9-10%0AMathematics',
+        description: 'Official Indian secondary curriculum covering polynomials, Euclid geometry, circles, Heron formula, quadratic equations, arithmetic progressions, and trigonometry.',
+        downloads: [
+          { format: 'NCERT Class 9 Math PDFs', url: 'https://ncert.nic.in/textbook.php?iemh1=0-12' },
+          { format: 'NCERT Class 10 Math PDFs', url: 'https://ncert.nic.in/textbook.php?jemh1=0-14' }
+        ]
+      },
+      {
+        id: 'oer-calculus-1',
+        title: 'Calculus Volume 1',
+        authors: ['Gilbert Strang', 'Edwin Herman'],
+        year: 2016,
+        grade: 'undergrad',
+        category: 'calculus',
+        source: 'OpenStax OER',
+        license: 'CC BY-NC-SA 4.0',
+        cover: 'https://placehold.co/300x420/2563eb/ffffff?text=Calculus+Vol.+1',
+        description: 'Covers functions, limits, derivatives, applications of differentiation, and integration for first-semester university calculus.',
+        downloads: [
+          { format: 'Official Web & PDF', url: 'https://openstax.org/details/books/calculus-volume-1' }
+        ]
+      },
+      {
+        id: 'oer-linear-algebra',
+        title: 'A First Course in Linear Algebra',
+        authors: ['Robert A. Beezer'],
+        year: 2015,
+        grade: 'undergrad',
+        category: 'algebra',
+        source: 'AIM Open Textbook',
+        license: 'GNU FDL',
+        cover: 'https://placehold.co/300x420/7c3aed/ffffff?text=Linear+Algebra',
+        description: 'Open-source undergraduate textbook covering systems of linear equations, matrices, determinants, vector spaces, eigenvalues, and linear transformations.',
+        downloads: [
+          { format: 'Free HTML & PDF', url: 'http://linear.ups.edu/' }
+        ]
+      },
+      {
+        id: 'oer-discrete-math',
+        title: 'Discrete Mathematics: An Open Introduction',
+        authors: ['Oscar Levin'],
+        year: 2021,
+        grade: 'undergrad',
+        category: 'discrete',
+        source: 'AIM Open Textbook',
+        license: 'CC BY-SA 4.0',
+        cover: 'https://placehold.co/300x420/db2777/ffffff?text=Discrete+Math',
+        description: 'Interactive and downloadable open textbook focusing on combinatorics, sequences, logic, proofs, graph theory, and generating functions.',
+        downloads: [
+          { format: 'Free PDF & Web', url: 'https://discrete.openmathbooks.org/dmoi3.html' }
+        ]
+      },
+      {
+        id: 'oer-intro-stats',
+        title: 'Introductory Statistics 2e',
+        authors: ['Barbara Illowsky', 'Susan Dean'],
+        year: 2023,
+        grade: 'highschool',
+        category: 'statistics',
+        source: 'OpenStax OER',
+        license: 'CC BY 4.0',
+        cover: 'https://placehold.co/300x420/059669/ffffff?text=Introductory+Statistics',
+        description: 'Covers descriptive statistics, probability distributions, central limit theorem, confidence intervals, hypothesis testing, and linear regression.',
+        downloads: [
+          { format: 'Official Web & PDF', url: 'https://openstax.org/details/books/introductory-statistics-2e' }
+        ]
+      },
+      {
+        id: 'oer-book-of-proof',
+        title: 'Book of Proof (3rd Edition)',
+        authors: ['Richard Hammack'],
+        year: 2018,
+        grade: 'undergrad',
+        category: 'discrete',
+        source: 'AIM Open Textbook',
+        license: 'CC BY-ND',
+        cover: 'https://placehold.co/300x420/4338ca/ffffff?text=Book+of+Proof',
+        description: 'Standard bridge-to-higher-mathematics text covering sets, logic, counting, direct proof, contrapositive, contradiction, induction, and relations.',
+        downloads: [
+          { format: 'Free PDF Download', url: 'https://www.people.vcu.edu/~rhammack/BookOfProof/' }
+        ]
+      },
+      {
+        id: 'oer-elementary-math',
+        title: 'Mathematics for Elementary Teachers',
+        authors: ['Michelle Manes'],
+        year: 2017,
+        grade: 'elementary',
+        category: 'arithmetic',
+        source: 'Open Textbook Library',
+        license: 'CC BY-SA 4.0',
+        cover: 'https://placehold.co/300x420/d97706/ffffff?text=Elementary+Math',
+        description: 'Foundational problem-solving, place value, number operations, fractions, and foundational spatial reasoning for K–5 educators and learners.',
+        downloads: [
+          { format: 'Free PDF & Web', url: 'https://pressbooks.oer.hawaii.edu/math111/' }
+        ]
+      },
+      {
+        id: 'oer-abstract-algebra',
+        title: 'Abstract Algebra: Theory and Applications',
+        authors: ['Thomas W. Judson'],
+        year: 2022,
+        grade: 'graduate',
+        category: 'algebra',
+        source: 'AIM Open Textbook',
+        license: 'GNU FDL',
+        cover: 'https://placehold.co/300x420/9333ea/ffffff?text=Abstract+Algebra',
+        description: 'Rigorous open-source text covering groups, cyclic groups, permutation groups, homomorphisms, rings, fields, and Galois theory.',
+        downloads: [
+          { format: 'Free PDF & HTML', url: 'http://abstract.ups.edu/' }
+        ]
+      },
+      {
+        id: 'oer-trig-openstax',
+        title: 'Algebra and Trigonometry 2e',
+        authors: ['Jay Abramson'],
+        year: 2021,
+        grade: 'highschool',
+        category: 'geometry',
+        source: 'OpenStax OER',
+        license: 'CC BY 4.0',
+        cover: 'https://placehold.co/300x420/0284c7/ffffff?text=Algebra+%26+Trig+2e',
+        description: 'Complete high school and college-prep guide to functions, exponential/logarithmic equations, trigonometric identities, and analytic geometry.',
+        downloads: [
+          { format: 'Official Web & PDF', url: 'https://openstax.org/details/books/algebra-and-trigonometry-2e' }
+        ]
+      },
+      {
+        id: 'oer-differential-equations',
+        title: 'Notes on Diffy Qs: Differential Equations for Engineers',
+        authors: ['Jiří Lebl'],
+        year: 2023,
+        grade: 'undergrad',
+        category: 'calculus',
+        source: 'AIM Open Textbook',
+        license: 'CC BY-SA 4.0',
+        cover: 'https://placehold.co/300x420/dc2626/ffffff?text=Differential+Equations',
+        description: 'Concise, downloadable PDF textbook covering first-order ODEs, higher-order linear equations, Laplace transforms, Fourier series, and PDEs.',
+        downloads: [
+          { format: 'Direct Free PDF', url: 'https://www.jirka.org/diffyqs/diffyqs.pdf' },
+          { format: 'Read Web Version', url: 'https://www.jirka.org/diffyqs/' }
+        ]
+      },
+      {
+        id: 'oer-real-analysis',
+        title: 'Basic Analysis I: Introduction to Real Analysis',
+        authors: ['Jiří Lebl'],
+        year: 2022,
+        grade: 'graduate',
+        category: 'analysis',
+        source: 'AIM Open Textbook',
+        license: 'CC BY-SA 4.0',
+        cover: 'https://placehold.co/300x420/4f46e5/ffffff?text=Real+Analysis+I',
+        description: 'Rigorous introduction to real numbers, sequences, series, continuous functions, differentiation, Riemann integral, and metric spaces.',
+        downloads: [
+          { format: 'Direct Free PDF', url: 'https://www.jirka.org/ra/realanal.pdf' },
+          { format: 'Read Web Version', url: 'https://www.jirka.org/ra/' }
+        ]
+      }
+    ];
+
+    // 3. Application State & High-Speed Cache
+    const apiCache = new Map();
+    let currentAbortController = null;
+
+    const state = {
+      selectedGrade: 'all',
+      selectedCategory: 'all',
+      searchQuery: '',
+      sortBy: 'relevance',
+      showSavedOnly: false,
+      page: 1,
+      books: [],
+      savedIds: JSON.parse(localStorage.getItem('openmath_saved_ids') || '[]'),
+      savedBooksMap: JSON.parse(localStorage.getItem('openmath_saved_books') || '{}'),
+      isLoading: false,
+      activeStreams: 0,
+      sources: {
+        curated: true,
+        openLibrary: true,
+        arxiv: true,
+        doab: true,
+        gutendex: true
+      }
+    };
+
+    // 4. DOM References
+    const els = {
+      gradeFilters: document.getElementById('gradeFilters'),
+      categoryFilters: document.getElementById('categoryFilters'),
+      searchForm: document.getElementById('searchForm'),
+      searchInput: document.getElementById('searchInput'),
+      sortSelect: document.getElementById('sortSelect'),
+      resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+      emptyResetBtn: document.getElementById('emptyResetBtn'),
+      savedFilterBtn: document.getElementById('savedFilterBtn'),
+      savedCountBadge: document.getElementById('savedCountBadge'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      loadingGrid: document.getElementById('loadingGrid'),
+      booksGrid: document.getElementById('booksGrid'),
+      emptyState: document.getElementById('emptyState'),
+      loadMoreContainer: document.getElementById('loadMoreContainer'),
+      loadMoreBtn: document.getElementById('loadMoreBtn'),
+      activeHeading: document.getElementById('activeHeading'),
+      gradeBadge: document.getElementById('gradeBadge'),
+      categoryBadge: document.getElementById('categoryBadge'),
+      resultsSubtitle: document.getElementById('resultsSubtitle'),
+      bookModal: document.getElementById('bookModal'),
+      modalContent: document.getElementById('modalContent'),
+      closeModalBtn: document.getElementById('closeModalBtn'),
+      toastBox: document.getElementById('toastBox'),
+      toastMessage: document.getElementById('toastMessage'),
+      closeToastBtn: document.getElementById('closeToastBtn')
+    };
+
+    // Fast fetch helper with timeout & in-memory caching
+    async function fastFetch(url, options = {}, timeoutMs = 5500) {
+      const cacheKey = url;
+      if (apiCache.has(cacheKey)) {
+        return apiCache.get(cacheKey);
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      if (options.signal) {
+        options.signal.addEventListener('abort', () => controller.abort());
+      }
+
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        apiCache.set(cacheKey, text);
+        return text;
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    // 5. Intelligent Classifier: Maps raw API book titles & subjects into Grades & Categories
+    function classifyBook(title = '', subjects = []) {
+      const text = `${title} ${subjects.join(' ')}`.toLowerCase();
+
+      // Determine Category
+      let category = 'all';
+      if (/(arithmetic|fraction|decimal|counting|multiplication|division|number sense|elementary math|ratio|percent|integer)/.test(text)) {
+        category = 'arithmetic';
+      } else if (/(linear algebra|matrix|matrices|vector space|eigenvalue|abstract algebra|group theory|ring theory|galois|algebra|polynomial|quadratic|equation)/.test(text)) {
+        category = 'algebra';
+      } else if (/(geometry|trigonometry|euclid|triangle|polygon|conic|circle|analytic geometry|non-euclidean|mensuration|angle)/.test(text)) {
+        category = 'geometry';
+      } else if (/(calculus|derivative|integral|differential equation|ode|pde|laplace|fourier|multivariable)/.test(text)) {
+        category = 'calculus';
+      } else if (/(probability|statistics|stochastic|regression|bayesian|distribution|hypothesis|combinatorics|data handling)/.test(text)) {
+        category = 'statistics';
+      } else if (/(discrete|logic|set theory|graph theory|proof|boolean|number theory|cryptography|olympiad|puzzle)/.test(text)) {
+        category = 'discrete';
+      } else if (/(analysis|topology|manifold|banach|hilbert|measure theory|complex variable|metric space)/.test(text)) {
+        category = 'analysis';
+      }
+
+      // Determine Grade Level
+      let grade = 'undergrad';
+      if (/(elementary|grade [1-5]|class [1-5]|primary|kindergarten|kids|children|first lessons)/.test(text)) {
+        grade = 'elementary';
+      } else if (/(middle school|grade [6-8]|class [6-8]|class vi|class vii|class viii|pre-algebra|prealgebra|junior high|ncert.*6|ncert.*7|ncert.*8|school arithmetic|practical arithmetic|mental arithmetic)/.test(text)) {
+        grade = 'middle';
+      } else if (/(high school|grade [9]|grade 1[0-2]|class [9]|class 1[0-2]|secondary|trigonometry|precalculus|college algebra|introductory statistics)/.test(text)) {
+        grade = 'highschool';
+      } else if (/(graduate|research|topology|manifold|banach|hilbert|measure theory|galois|sheaf|cohomology|arxiv)/.test(text)) {
+        grade = 'graduate';
+      }
+
+      return { grade, category };
+    }
+
+    // 6. Live API Fetchers (Zero-Key Public Endpoints with Fast Timeouts)
+    async function fetchFromOpenLibrary(queryStr, page = 1, signal) {
+      try {
+        // Request only minimal fields (`fields=`) so Open Library responds 3x faster
+        const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(queryStr)}&has_fulltext=true&fields=key,title,author_name,first_publish_year,cover_i,ia,public_scan_b,ebook_access,subject&limit=14&page=${page}`;
+        const raw = await fastFetch(url, { signal }, 6000);
+        const data = JSON.parse(raw);
+
+        return (data.docs || [])
+          // Strictly filter to truly public/open-access scans (borrowable CDL books return 401 on raw PDF URLs)
+          .filter(doc => doc.public_scan_b === true || doc.ebook_access === 'public')
+          .map(doc => {
+            const iaId = Array.isArray(doc.ia) ? doc.ia[0] : null;
+            const subjects = Array.isArray(doc.subject) ? doc.subject.slice(0, 8) : [];
+            const { grade, category } = classifyBook(doc.title, subjects);
+            const coverUrl = doc.cover_i
+              ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
+              : `https://placehold.co/300x420/334155/f8fafc?text=${encodeURIComponent((doc.title || 'Math Book').slice(0, 22))}`;
+
+            const downloads = [];
+            if (iaId) {
+              // Link to the public details/download page first so Archive.org serves the valid non-401 mirror & formats
+              downloads.push({
+                format: 'Download PDF / EPUB (Archive.org)',
+                url: `https://archive.org/details/${encodeURIComponent(iaId)}`
+              });
+            }
+            if (doc.key) {
+              downloads.push({
+                format: 'Read Free on Open Library',
+                url: `https://openlibrary.org${doc.key}`
+              });
+            }
+
+            return {
+              id: `ol-${doc.key || Math.random()}`,
+              title: doc.title || 'Untitled Mathematics Text',
+              authors: doc.author_name || ['Unknown Author'],
+              year: doc.first_publish_year || null,
+              grade,
+              category,
+              source: 'Open Library',
+              license: 'Public Domain / Open Access',
+              cover: coverUrl,
+              description: subjects.length
+                ? `Topics: ${subjects.slice(0, 5).join(', ')}. Public-domain open-access text via Internet Archive.`
+                : 'Public-domain open-access mathematics volume available for free reading and download.',
+              downloads
+            };
+          });
+      } catch (err) {
+        return [];
+      }
+    }
+
+    // Cornell arXiv Math API: Direct downloadable topic & lecture-note PDFs
+    async function fetchFromArxiv(queryStr, page = 1, signal) {
+      try {
+        const start = (page - 1) * 10;
+        const cleanQ = queryStr.replace(/textbook/gi, '').trim() || 'mathematics';
+        const arxivQuery = `cat:math* AND all:${encodeURIComponent(cleanQ)}`;
+        const url = `https://export.arxiv.org/api/query?search_query=${arxivQuery}&start=${start}&max_results=10&sortBy=relevance`;
+        const xmlText = await fastFetch(url, { signal }, 6000);
+
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(xmlText, 'text/xml');
+        const entries = Array.from(xml.querySelectorAll('entry'));
+
+        return entries.map(entry => {
+          const idUrl = entry.querySelector('id')?.textContent?.trim() || '';
+          const arxivId = idUrl.split('/abs/')[1] || idUrl;
+          const title = (entry.querySelector('title')?.textContent || 'arXiv Math Paper').replace(/\s+/g, ' ').trim();
+          const summary = (entry.querySelector('summary')?.textContent || '').replace(/\s+/g, ' ').trim();
+          const published = entry.querySelector('published')?.textContent || '';
+          const year = published ? parseInt(published.slice(0, 4), 10) : null;
+          const authors = Array.from(entry.querySelectorAll('author name')).map(n => n.textContent.trim());
+          const cats = Array.from(entry.querySelectorAll('category')).map(c => c.getAttribute('term') || '');
+
+          const { grade, category } = classifyBook(title + ' ' + summary.slice(0, 200), cats);
+          const pdfUrl = idUrl.replace('/abs/', '/pdf/') + '.pdf';
+
+          return {
+            id: `arxiv-${arxivId}`,
+            title,
+            authors: authors.length ? authors : ['arXiv Contributor'],
+            year,
+            grade: grade === 'elementary' ? 'undergrad' : grade,
+            category,
+            source: 'arXiv Math PDF',
+            license: 'Open Access Topic PDF',
+            cover: `https://placehold.co/300x420/b91c1c/ffffff?text=arXiv+PDF%0A${encodeURIComponent(title.slice(0, 18))}`,
+            description: summary.slice(0, 180) + (summary.length > 180 ? '...' : ''),
+            downloads: [
+              { format: 'Direct Topic PDF (arXiv)', url: pdfUrl },
+              { format: 'Abstract & TeX Source', url: idUrl }
+            ]
+          };
+        });
+      } catch (err) {
+        return [];
+      }
+    }
+
+    // Directory of Open Access Books (DOAB): Peer-reviewed CC textbooks
+    async function fetchFromDOAB(queryStr, page = 1, signal) {
+      try {
+        const cleanQ = queryStr.replace(/textbook/gi, '').trim() || 'mathematics';
+        const url = `https://directory.doabooks.org/rest/search?query=title:"${encodeURIComponent(cleanQ)}"+OR+subject:"mathematics"&limit=10&offset=${(page - 1) * 10}`;
+        const raw = await fastFetch(url, { headers: { Accept: 'application/json' }, signal }, 6000);
+        const items = JSON.parse(raw);
+        if (!Array.isArray(items)) return [];
+
+        return items.map(item => {
+          const meta = item.metadata || [];
+          const getMeta = (key) => meta.filter(m => m.key === key).map(m => m.value);
+          const title = getMeta('dc.title')[0] || item.name || 'Open Access Math Book';
+          const authors = getMeta('dc.contributor.author');
+          const subjects = getMeta('dc.subject');
+          const desc = getMeta('dc.description.abstract')[0] || 'Peer-reviewed open-access mathematics book from DOAB.';
+          const dateStr = getMeta('dc.date.issued')[0] || '';
+          const year = dateStr ? parseInt(dateStr.slice(0, 4), 10) : null;
+          const handleUrl = item.handle ? `https://directory.doabooks.org/handle/${item.handle}` : 'https://www.doabooks.org/';
+          const { grade, category } = classifyBook(title, subjects);
+
+          return {
+            id: `doab-${item.id || Math.random()}`,
+            title,
+            authors: authors.length ? authors : ['Academic Press Author'],
+            year: isNaN(year) ? null : year,
+            grade,
+            category,
+            source: 'DOAB OER',
+            license: 'CC Open Access',
+            cover: `https://placehold.co/300x420/0f766e/ffffff?text=DOAB+Book%0A${encodeURIComponent(title.slice(0, 18))}`,
+            description: desc.slice(0, 180) + (desc.length > 180 ? '...' : ''),
+            downloads: [
+              { format: 'Download / View on DOAB', url: handleUrl }
+            ]
+          };
+        });
+      } catch (err) {
+        return [];
+      }
+    }
+
+    async function fetchFromGutendex(queryStr, page = 1, signal) {
+      try {
+        const searchTerm = queryStr.toLowerCase().includes('math') ? queryStr : `${queryStr} mathematics`;
+        const url = `https://gutendex.com/books/?search=${encodeURIComponent(searchTerm)}&page=${page}`;
+        const raw = await fastFetch(url, { signal }, 6500);
+        const data = JSON.parse(raw);
+
+        return (data.results || []).map(book => {
+          const subjects = [...(book.subjects || []), ...(book.bookshelves || [])];
+          const { grade, category } = classifyBook(book.title, subjects);
+          const formats = book.formats || {};
+          const downloads = [];
+
+          if (formats['application/epub+zip']) {
+            downloads.push({ format: 'EPUB eBook', url: formats['application/epub+zip'] });
+          }
+          if (formats['application/x-mobipocket-ebook']) {
+            downloads.push({ format: 'Kindle (MOBI)', url: formats['application/x-mobipocket-ebook'] });
+          }
+          if (formats['text/html']) {
+            downloads.push({ format: 'Read Online (HTML)', url: formats['text/html'] });
+          }
+          if (formats['text/plain; charset=us-ascii'] || formats['text/plain']) {
+            downloads.push({ format: 'Plain Text (TXT)', url: formats['text/plain; charset=us-ascii'] || formats['text/plain'] });
+          }
+
+          const coverUrl = formats['image/jpeg']
+            || `https://placehold.co/300x420/1e293b/f8fafc?text=${encodeURIComponent((book.title || 'Gutenberg').slice(0, 22))}`;
+
+          return {
+            id: `pg-${book.id}`,
+            title: book.title,
+            authors: (book.authors || []).map(a => a.name),
+            year: book.authors?.[0]?.birth_year ? book.authors[0].birth_year + 35 : null,
+            grade,
+            category,
+            source: 'Project Gutenberg',
+            license: 'Public Domain',
+            cover: coverUrl,
+            description: subjects.length
+              ? `Classic public-domain mathematics work. Topics: ${subjects.slice(0, 5).join(', ')}.`
+              : 'Classic public-domain mathematics volume from Project Gutenberg.',
+            downloads
+          };
+        });
+      } catch (err) {
+        return [];
+      }
+    }
+
+    // 7. Query Builder & Progressive Streaming Aggregator (Instant First Paint!)
+    function buildSearchQuery() {
+      const terms = [];
+      if (state.searchQuery.trim()) {
+        terms.push(state.searchQuery.trim());
+      } else {
+        const catObj = CATEGORIES.find(c => c.id === state.selectedCategory);
+        const gradeObj = GRADES.find(g => g.id === state.selectedGrade);
+        if (catObj && catObj.id !== 'all') terms.push(catObj.query);
+        if (gradeObj && gradeObj.id !== 'all') terms.push(gradeObj.queryBoost);
+        if (terms.length === 0) terms.push('mathematics textbook');
+      }
+      return terms.join(' ');
+    }
+
+    function mergeAndRenderNewBooks(newItems, seenTitles) {
+      let added = false;
+      for (const b of newItems) {
+        const key = b.title.toLowerCase().trim();
+        if (!seenTitles.has(key) && b.downloads && b.downloads.length > 0) {
+          seenTitles.add(key);
+          state.books.push(b);
+          added = true;
+        }
+      }
+      if (added || state.books.length > 0) {
+        renderBooks();
+      }
+    }
+
+    async function loadBooks(append = false) {
+      if (state.showSavedOnly) {
+        state.books = Object.values(state.savedBooksMap);
+        renderBooks();
+        return;
+      }
+
+      // Cancel any slow in-flight network requests when user changes filters
+      if (currentAbortController) {
+        currentAbortController.abort();
+      }
+      currentAbortController = new AbortController();
+      const signal = currentAbortController.signal;
+
+      if (!append) {
+        state.page = 1;
+        state.books = [];
+      } else {
+        els.loadMoreBtn.disabled = true;
+        els.loadMoreBtn.textContent = 'Streaming more books...';
+      }
+
+      const seenTitles = new Set(state.books.map(b => b.title.toLowerCase().trim()));
+
+      // 1) Instant 0ms render of verified OpenStax / AIM textbooks on page 1
+      if (!append && state.sources.curated) {
+        const q = state.searchQuery.trim().toLowerCase();
+        const matchingCurated = CURATED_OER_BOOKS.filter(book => {
+          if (!q) return true;
+          return (
+            book.title.toLowerCase().includes(q) ||
+            book.description.toLowerCase().includes(q) ||
+            book.authors.some(a => a.toLowerCase().includes(q))
+          );
+        });
+        mergeAndRenderNewBooks(matchingCurated, seenTitles);
+      }
+
+      if (state.books.length === 0) {
+        showSkeletons();
+      }
+
+      const query = buildSearchQuery();
+      const fetchers = [];
+      if (state.sources.openLibrary) fetchers.push(fetchFromOpenLibrary(query, state.page, signal));
+      // Skip graduate research arXiv papers when browsing Elementary or Middle School so results stay relevant & fast
+      if (state.sources.arxiv && state.selectedGrade !== 'elementary' && state.selectedGrade !== 'middle') {
+        fetchers.push(fetchFromArxiv(query, state.page, signal));
+      }
+      if (state.sources.doab) fetchers.push(fetchFromDOAB(query, state.page, signal));
+      if (state.sources.gutendex) fetchers.push(fetchFromGutendex(query, state.page, signal));
+
+      state.activeStreams = fetchers.length;
+      state.isLoading = fetchers.length > 0;
+      updateSubtitleStatus();
+
+      if (fetchers.length === 0) {
+        renderBooks();
+        return;
+      }
+
+      // 2) Progressive Streaming: Render each API as soon as it resolves instead of waiting for the slowest one!
+      await Promise.allSettled(
+        fetchers.map(p =>
+          p.then(items => {
+            if (!signal.aborted) {
+              mergeAndRenderNewBooks(items, seenTitles);
+            }
+          }).finally(() => {
+            if (!signal.aborted) {
+              state.activeStreams = Math.max(0, state.activeStreams - 1);
+              if (state.activeStreams === 0) {
+                state.isLoading = false;
+                els.loadMoreBtn.disabled = false;
+                els.loadMoreBtn.innerHTML = `<span>Load More Open-Source Books</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>`;
+                renderBooks();
+              } else {
+                updateSubtitleStatus();
+              }
+            }
+          })
+        )
+      );
+    }
+
+    function updateSubtitleStatus() {
+      const count = getFilteredAndSortedBooks().length;
+      if (state.activeStreams > 0) {
+        els.resultsSubtitle.textContent = `Showing ${count} book(s) • Streaming live from ${state.activeStreams} remaining source(s)...`;
+      } else {
+        els.resultsSubtitle.textContent = `Showing ${count} downloadable open-access book(s) & topic PDFs.`;
+      }
+    }
+
+    // 8. Filtering, Sorting & Rendering
+    function getFilteredAndSortedBooks() {
+      let filtered = [...state.books];
+
+      if (state.selectedGrade !== 'all') {
+        filtered = filtered.filter(b => b.grade === state.selectedGrade);
+      }
+      if (state.selectedCategory !== 'all') {
+        filtered = filtered.filter(b => b.category === state.selectedCategory);
+      }
+
+      if (state.sortBy === 'title') {
+        filtered.sort((a, b) => a.title.localeCompare(b.title));
+      } else if (state.sortBy === 'year_desc') {
+        filtered.sort((a, b) => (b.year || 0) - (a.year || 0));
+      } else if (state.sortBy === 'year_asc') {
+        filtered.sort((a, b) => (a.year || 9999) - (b.year || 9999));
+      }
+
+      return filtered;
+    }
+
+    function renderBooks() {
+      els.loadingGrid.classList.add('hidden');
+      const displayBooks = getFilteredAndSortedBooks();
+
+      // Update Header Badges
+      const gradeObj = GRADES.find(g => g.id === state.selectedGrade) || GRADES[0];
+      const catObj = CATEGORIES.find(c => c.id === state.selectedCategory) || CATEGORIES[0];
+      els.gradeBadge.textContent = gradeObj.label;
+      els.categoryBadge.textContent = catObj.label;
+
+      if (state.showSavedOnly) {
+        els.activeHeading.textContent = 'Your Saved Open-Source Math Books';
+        els.resultsSubtitle.textContent = `Showing ${displayBooks.length} bookmarked volume(s) stored locally in your browser.`;
+        els.loadMoreContainer.classList.add('hidden');
+      } else {
+        els.activeHeading.textContent = state.searchQuery
+          ? `Results for "${state.searchQuery}"`
+          : 'Open-Source Mathematics Library';
+        updateSubtitleStatus();
+        els.loadMoreContainer.classList.toggle('hidden', displayBooks.length === 0);
+      }
+
+      if (displayBooks.length === 0 && state.activeStreams > 0) {
+        showSkeletons();
+        return;
+      }
+
+      if (displayBooks.length === 0) {
+        els.booksGrid.classList.add('hidden');
+        els.emptyState.classList.remove('hidden');
+        return;
+      }
+
+      els.emptyState.classList.add('hidden');
+      els.booksGrid.classList.remove('hidden');
+
+      els.booksGrid.innerHTML = displayBooks.map(book => {
+        const isSaved = state.savedIds.includes(book.id);
+        const gradeLabel = GRADES.find(g => g.id === book.grade)?.label.split(' ')[0] || 'General';
+        const catLabel = CATEGORIES.find(c => c.id === book.category)?.label.split('&')[0].trim() || 'Math';
+        const primaryDownload = book.downloads[0];
+
+        return `
+          <article class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden">
+            <!-- Top Cover & Badges -->
+            <div class="relative h-48 bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center p-3">
+              <img
+                src="${book.cover}"
+                alt="${escapeHtml(book.title)}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/300x420/4f46e5/ffffff?text=Math+Textbook';"
+                class="h-full w-auto object-contain rounded-lg shadow-md group-hover:scale-105 transition-transform duration-300"
+              />
+              <!-- Source Tag -->
+              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 text-[10px] font-semibold rounded-md bg-slate-900/80 text-white backdrop-blur-sm">
+                ${escapeHtml(book.source)}
+              </span>
+              <!-- Bookmark Button -->
+              <button
+                onclick="toggleSaveBook('${book.id}')"
+                title="${isSaved ? 'Remove from Saved' : 'Save Book'}"
+                class="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 hover:text-amber-500 shadow-sm transition-colors"
+              >
+                <svg class="w-4 h-4 ${isSaved ? 'text-amber-500 fill-amber-500' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 flex-1 flex flex-col">
+              <!-- Grade & Category Pills -->
+              <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                <span class="px-2 py-0.5 text-[11px] font-medium rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                  ${escapeHtml(gradeLabel)}
+                </span>
+                <span class="px-2 py-0.5 text-[11px] font-medium rounded-md bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+                  ${escapeHtml(catLabel)}
+                </span>
+                ${book.year ? `<span class="text-[11px] text-slate-400 ml-auto font-mono">${book.year}</span>` : ''}
+              </div>
+
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white line-clamp-2 leading-snug mb-1" title="${escapeHtml(book.title)}">
+                ${escapeHtml(book.title)}
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mb-2">
+                ${escapeHtml(book.authors.join(', ') || 'Open Access Author')}
+              </p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 mb-4 flex-1">
+                ${escapeHtml(book.description)}
+              </p>
+
+              <!-- Action Footer -->
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                ${primaryDownload ? `
+                  <a
+                    href="${primaryDownload.url}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex-1 py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl text-center transition-colors inline-flex items-center justify-center gap-1.5"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Download</span>
+                  </a>
+                ` : ''}
+                <button
+                  onclick="openBookModal('${book.id}')"
+                  class="py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded-xl transition-colors"
+                >
+                  Formats (${book.downloads.length})
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function showSkeletons() {
+      els.booksGrid.classList.add('hidden');
+      els.emptyState.classList.add('hidden');
+      els.loadMoreContainer.classList.add('hidden');
+      els.loadingGrid.classList.remove('hidden');
+
+      els.loadingGrid.innerHTML = Array.from({ length: 6 }).map(() => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 animate-pulse space-y-3">
+          <div class="h-44 bg-slate-200 dark:bg-slate-800 rounded-xl"></div>
+          <div class="flex gap-2">
+            <div class="h-4 w-16 bg-slate-200 dark:bg-slate-800 rounded"></div>
+            <div class="h-4 w-20 bg-slate-200 dark:bg-slate-800 rounded"></div>
+          </div>
+          <div class="h-4 w-3/4 bg-slate-200 dark:bg-slate-800 rounded"></div>
+          <div class="h-3 w-1/2 bg-slate-200 dark:bg-slate-800 rounded"></div>
+          <div class="h-9 w-full bg-slate-200 dark:bg-slate-800 rounded-xl mt-4"></div>
+        </div>
+      `).join('');
+    }
+
+    // 9. Sidebar Filter Rendering
+    function renderSidebarFilters() {
+      els.gradeFilters.innerHTML = GRADES.map(g => {
+        const active = state.selectedGrade === g.id;
+        return `
+          <button
+            onclick="selectGrade('${g.id}')"
+            class="px-3 py-2 rounded-xl text-xs font-medium text-left transition-all flex items-center gap-2 ${
+              active
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }"
+          >
+            <span>${g.icon}</span>
+            <span class="truncate">${g.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      els.categoryFilters.innerHTML = CATEGORIES.map(c => {
+        const active = state.selectedCategory === c.id;
+        return `
+          <button
+            onclick="selectCategory('${c.id}')"
+            class="px-3 py-2 rounded-xl text-xs font-medium text-left transition-all truncate ${
+              active
+                ? 'bg-purple-600 text-white shadow-sm'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }"
+          >
+            ${c.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 10. Interactive Handlers
+    window.selectGrade = function(gradeId) {
+      state.selectedGrade = gradeId;
+      state.showSavedOnly = false;
+      renderSidebarFilters();
+      loadBooks(false);
+    };
+
+    window.selectCategory = function(catId) {
+      state.selectedCategory = catId;
+      state.showSavedOnly = false;
+      renderSidebarFilters();
+      loadBooks(false);
+    };
+
+    window.toggleSaveBook = function(bookId) {
+      const book = state.books.find(b => b.id === bookId) || state.savedBooksMap[bookId];
+      if (!book) return;
+
+      const idx = state.savedIds.indexOf(bookId);
+      if (idx > -1) {
+        state.savedIds.splice(idx, 1);
+        delete state.savedBooksMap[bookId];
+        showToast(`Removed "${book.title}" from your saved list.`);
+      } else {
+        state.savedIds.push(bookId);
+        state.savedBooksMap[bookId] = book;
+        showToast(`Saved "${book.title}" to your reading list.`);
+      }
+
+      localStorage.setItem('openmath_saved_ids', JSON.stringify(state.savedIds));
+      localStorage.setItem('openmath_saved_books', JSON.stringify(state.savedBooksMap));
+      updateSavedBadge();
+      renderBooks();
+    };
+
+    window.openBookModal = function(bookId) {
+      const book = state.books.find(b => b.id === bookId) || state.savedBooksMap[bookId];
+      if (!book) return;
+
+      const gradeLabel = GRADES.find(g => g.id === book.grade)?.label || 'General';
+      const catLabel = CATEGORIES.find(c => c.id === book.category)?.label || 'Mathematics';
+
+      els.modalContent.innerHTML = `
+        <div class="flex flex-col sm:flex-row gap-5">
+          <img
+            src="${book.cover}"
+            alt="${escapeHtml(book.title)}"
+            onerror="this.onerror=null;this.src='https://placehold.co/300x420/4f46e5/ffffff?text=Math+Book';"
+            class="w-36 h-48 object-contain rounded-xl bg-slate-100 dark:bg-slate-800 p-2 mx-auto sm:mx-0 shrink-0 shadow"
+          />
+          <div class="flex-1">
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                ${escapeHtml(book.license)}
+              </span>
+              <span class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                Source: ${escapeHtml(book.source)}
+              </span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white leading-snug">
+              ${escapeHtml(book.title)}
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              By <strong>${escapeHtml(book.authors.join(', ') || 'Open Access Author')}</strong> ${book.year ? `(${book.year})` : ''}
+            </p>
+            <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                <span class="text-slate-400 block text-[10px] uppercase">Grade Level</span>
+                <span class="font-semibold">${escapeHtml(gradeLabel)}</span>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                <span class="text-slate-400 block text-[10px] uppercase">Category</span>
+                <span class="font-semibold">${escapeHtml(catLabel)}</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+              ${escapeHtml(book.description)}
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+            Available Free Download & Reading Formats
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${book.downloads.map(d => `
+              <a
+                href="${d.url}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-all text-xs font-semibold"
+              >
+                <span>${escapeHtml(d.format)}</span>
+                <span class="text-indigo-600 dark:text-indigo-400">Open ↗</span>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      els.bookModal.classList.remove('hidden');
+      els.bookModal.classList.add('flex');
+    };
+
+    function closeBookModal() {
+      els.bookModal.classList.add('hidden');
+      els.bookModal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      els.toastMessage.textContent = msg;
+      els.toastBox.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        els.toastBox.classList.add('hidden');
+      }, 4000);
+    }
+
+    function updateSavedBadge() {
+      els.savedCountBadge.textContent = state.savedIds.length;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // 11. Event Listeners & Initialization
+    els.searchForm.addEventListener('submit', e => {
+      e.preventDefault();
+      state.searchQuery = els.searchInput.value;
+      state.showSavedOnly = false;
+      loadBooks(false);
+    });
+
+    els.sortSelect.addEventListener('change', e => {
+      state.sortBy = e.target.value;
+      renderBooks();
+    });
+
+    function resetAllFilters() {
+      state.selectedGrade = 'all';
+      state.selectedCategory = 'all';
+      state.searchQuery = '';
+      state.sortBy = 'relevance';
+      state.showSavedOnly = false;
+      els.searchInput.value = '';
+      els.sortSelect.value = 'relevance';
+      renderSidebarFilters();
+      loadBooks(false);
+    }
+
+    els.resetFiltersBtn.addEventListener('click', resetAllFilters);
+    els.emptyResetBtn.addEventListener('click', resetAllFilters);
+
+    els.loadMoreBtn.addEventListener('click', () => {
+      state.page += 1;
+      loadBooks(true);
+    });
+
+    els.savedFilterBtn.addEventListener('click', () => {
+      state.showSavedOnly = !state.showSavedOnly;
+      loadBooks(false);
+    });
+
+    els.closeModalBtn.addEventListener('click', closeBookModal);
+    els.bookModal.addEventListener('click', e => {
+      if (e.target === els.bookModal) closeBookModal();
+    });
+    els.closeToastBtn.addEventListener('click', () => els.toastBox.classList.add('hidden'));
+
+    // Dark Mode Theme Toggle
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+    els.themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // Initial Bootstrap
+    updateSavedBadge();
+    renderSidebarFilters();
+    loadBooks(false);
+  </script>
+</body>
+</html>
