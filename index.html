@@ -1272,6 +1272,12 @@
       localStorage.setItem('openmath_saved_books', JSON.stringify(state.savedBooksMap));
       updateSavedBadge();
       renderBooks();
+
+      // CVMS12 Student Hub cross-device saved-book sync
+      if (window.CVMS12Hub && window.CVMS12Hub.isAuthenticated()) {
+        window.CVMS12Hub.setSharedState('openmath', 'saved_books', state.savedBooksMap, 'open-math-lib');
+        window.CVMS12Hub.setSharedState('openmath', 'saved_ids', state.savedIds, 'open-math-lib');
+      }
     };
 
     window.openBookModal = function(bookId) {
@@ -1426,6 +1432,29 @@
     updateSavedBadge();
     renderSidebarFilters();
     loadBooks(false);
+  </script>
+  <script src="https://cvms12.github.io/student-dashboard/sdk/platform-sdk.js"></script>
+  <script>
+    if (window.CVMS12Hub) {
+      window.addEventListener('DOMContentLoaded', async () => {
+        window.CVMS12Hub.mountBadge({ appId: 'open-math-lib' });
+        const q = new URLSearchParams(location.search).get('q');
+        if (q && els && els.searchInput) {
+          els.searchInput.value = q;
+          if (typeof loadBooks === 'function') loadBooks(false);
+        }
+        if (window.CVMS12Hub.isAuthenticated()) {
+          const res = await window.CVMS12Hub.getSharedState('openmath', 'saved_books').catch(() => null);
+          if (res && res.ok && res.value && typeof res.value === 'object') {
+            Object.assign(state.savedBooksMap, res.value);
+            state.savedIds = [...new Set([...state.savedIds, ...Object.keys(res.value)])];
+            localStorage.setItem('openmath_saved_ids', JSON.stringify(state.savedIds));
+            localStorage.setItem('openmath_saved_books', JSON.stringify(state.savedBooksMap));
+            if (typeof updateSavedBadge === 'function') updateSavedBadge();
+          }
+        }
+      });
+    }
   </script>
 </body>
 </html>
